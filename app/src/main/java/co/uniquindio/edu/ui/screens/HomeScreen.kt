@@ -12,12 +12,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
 import co.uniquindio.edu.ui.components.AnimatedBackground
-import co.uniquindio.edu.ui.theme.BackgroundPrimary
-import co.uniquindio.edu.ui.theme.PrimaryNeonBlue
-import co.uniquindio.edu.ui.theme.TextPrimary
+import co.uniquindio.edu.ui.theme.*
 
 @Composable
 fun HomeScreen(
@@ -25,6 +25,7 @@ fun HomeScreen(
 ) {
     var name by remember { mutableStateOf("") }
     var showError by remember { mutableStateOf(false) }
+    var showInstructions by remember { mutableStateOf(false) }
 
     Box(
         modifier = Modifier
@@ -102,7 +103,7 @@ fun HomeScreen(
                             if (name.isBlank()) {
                                 showError = true
                             } else {
-                                onStartGame(name)
+                                showInstructions = true
                             }
                         },
                         modifier = Modifier
@@ -123,5 +124,87 @@ fun HomeScreen(
                 }
             }
         }
+
+        if (showInstructions) {
+            InstructionsDialog(
+                onDismiss = { showInstructions = false },
+                onConfirm = { 
+                    showInstructions = false
+                    onStartGame(name)
+                }
+            )
+        }
+    }
+}
+
+@Composable
+fun InstructionsDialog(
+    onDismiss: () -> Unit,
+    onConfirm: () -> Unit
+) {
+    Dialog(onDismissRequest = onDismiss) {
+        Card(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            shape = RoundedCornerShape(24.dp),
+            colors = CardDefaults.cardColors(containerColor = BackgroundSecondary),
+            border = androidx.compose.foundation.BorderStroke(2.dp, PrimaryNeonBlue)
+        ) {
+            Column(
+                modifier = Modifier.padding(24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Text(
+                    text = "HOW TO PLAY",
+                    fontSize = 24.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = PrimaryNeonBlue
+                )
+                
+                Spacer(modifier = Modifier.height(16.dp))
+                
+                InstructionItem("1", "Flip two cards to find a matching pair.")
+                InstructionItem("2", "If they match, they stay up!")
+                InstructionItem("3", "If they don't, they flip back after 1 second.")
+                InstructionItem("4", "Match all pairs with the fewest moves possible.")
+                
+                Spacer(modifier = Modifier.height(24.dp))
+                
+                Button(
+                    onClick = onConfirm,
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = ButtonDefaults.buttonColors(containerColor = SuccessGreen)
+                ) {
+                    Text("READY TO QUEST!", fontWeight = FontWeight.Bold, color = Color.White)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun InstructionItem(number: String, text: String) {
+    Row(
+        modifier = Modifier.padding(vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text = number,
+            modifier = Modifier
+                .size(24.dp)
+                .background(AccentNeonPink, RoundedCornerShape(4.dp))
+                .wrapContentSize(Alignment.Center),
+            color = Color.White,
+            fontWeight = FontWeight.Bold,
+            fontSize = 12.sp
+        )
+        Spacer(modifier = Modifier.width(12.dp))
+        Text(
+            text = text,
+            color = TextPrimary,
+            fontSize = 14.sp,
+            textAlign = TextAlign.Start
+        )
     }
 }

@@ -13,15 +13,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import co.uniquindio.edu.ui.components.AnimatedBackground
-import co.uniquindio.edu.ui.theme.BackgroundPrimary
-import co.uniquindio.edu.ui.theme.PrimaryNeonBlue
-import co.uniquindio.edu.ui.theme.SecondaryPurple
-import co.uniquindio.edu.ui.theme.SuccessGreen
+import co.uniquindio.edu.ui.theme.*
 
 @Composable
 fun ResultScreen(
     playerName: String,
     moves: Int,
+    isVictory: Boolean,
     onRestart: () -> Unit,
     onHome: () -> Unit
 ) {
@@ -40,18 +38,18 @@ fun ResultScreen(
             verticalArrangement = Arrangement.Center
         ) {
             Text(
-                text = "VICTORY!",
+                text = if (isVictory) "VICTORY!" else "GAME OVER",
                 fontSize = 48.sp,
                 fontWeight = FontWeight.Bold,
-                color = SuccessGreen,
+                color = if (isVictory) SuccessGreen else ErrorRed,
                 style = MaterialTheme.typography.titleLarge
             )
 
             Spacer(modifier = Modifier.height(16.dp))
 
             Text(
-                text = "WELL DONE, ${playerName.uppercase()}!",
-                fontSize = 20.sp,
+                text = if (isVictory) "WELL DONE, ${playerName.uppercase()}!" else "MISSION FAILED, ${playerName.uppercase()}!",
+                fontSize = 18.sp,
                 color = Color.White,
                 fontWeight = FontWeight.SemiBold
             )
@@ -95,7 +93,11 @@ fun ResultScreen(
                 colors = ButtonDefaults.buttonColors(containerColor = PrimaryNeonBlue),
                 shape = RoundedCornerShape(16.dp)
             ) {
-                Text("PLAY AGAIN", fontWeight = FontWeight.Bold, color = BackgroundPrimary)
+                Text(
+                    text = if (isVictory) "PLAY AGAIN" else "TRY AGAIN",
+                    fontWeight = FontWeight.Bold,
+                    color = BackgroundPrimary
+                )
             }
 
             Spacer(modifier = Modifier.height(16.dp))

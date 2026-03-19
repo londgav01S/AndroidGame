@@ -14,6 +14,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
+import co.uniquindio.edu.navigation.GameRoutes
 import co.uniquindio.edu.ui.screens.GameScreen
 import co.uniquindio.edu.ui.screens.HomeScreen
 import co.uniquindio.edu.ui.screens.ResultScreen
@@ -45,40 +47,47 @@ fun MemoryGameApp() {
 
     NavHost(
         navController = navController,
-        startDestination = "home",
+        startDestination = GameRoutes.Home,
         enterTransition = { fadeIn() + slideInHorizontally() },
         exitTransition = { fadeOut() + slideOutHorizontally() }
     ) {
-        composable("home") {
+        composable<GameRoutes.Home> {
             HomeScreen(
                 onStartGame = { name ->
                     viewModel.setPlayerName(name)
                     viewModel.startGame()
-                    navController.navigate("game")
+                    navController.navigate(GameRoutes.Game)
                 }
             )
         }
-        composable("game") {
+        composable<GameRoutes.Game> {
             GameScreen(
                 viewModel = viewModel,
-                onGameOver = {
-                    navController.navigate("result")
+                onGameOver = { isVictory ->
+                    navController.navigate(GameRoutes.Result(state.playerName, state.moves, isVictory)) {
+                        popUpTo(GameRoutes.Home) { inclusive = false }
+                    }
+                },
+                onBack = {
+                    navController.popBackStack()
                 }
             )
         }
-        composable("result") {
+        composable<GameRoutes.Result> { backStackEntry ->
+            val resultData = backStackEntry.toRoute<GameRoutes.Result>()
             ResultScreen(
-                playerName = state.playerName,
-                moves = state.moves,
+                playerName = resultData.playerName,
+                moves = resultData.moves,
+                isVictory = resultData.isVictory,
                 onRestart = {
                     viewModel.startGame()
-                    navController.navigate("game") {
-                        popUpTo("home") { inclusive = false }
+                    navController.navigate(GameRoutes.Game) {
+                        popUpTo(GameRoutes.Home) { inclusive = false }
                     }
                 },
                 onHome = {
-                    navController.navigate("home") {
-                        popUpTo("home") { inclusive = true }
+                    navController.navigate(GameRoutes.Home) {
+                        popUpTo(GameRoutes.Home) { inclusive = true }
                     }
                 }
             )

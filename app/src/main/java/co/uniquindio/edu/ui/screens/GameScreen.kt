@@ -1,5 +1,6 @@
 package co.uniquindio.edu.ui.screens
 
+import androidx.compose.animation.*
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -9,6 +10,8 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -22,17 +25,20 @@ import co.uniquindio.edu.model.CardModel
 import co.uniquindio.edu.ui.components.AnimatedBackground
 import co.uniquindio.edu.ui.theme.*
 import co.uniquindio.edu.viewmodel.GameViewModel
+import kotlinx.coroutines.delay
 
 @Composable
 fun GameScreen(
     viewModel: GameViewModel,
-    onGameOver: () -> Unit
+    onGameOver: (Boolean) -> Unit,
+    onBack: () -> Unit
 ) {
     val state by viewModel.uiState.collectAsState()
+    var showGameOverOverlay by remember { mutableStateOf(false) }
 
     LaunchedEffect(state.isGameOver) {
         if (state.isGameOver) {
-            onGameOver()
+            onGameOver(true)
         }
     }
 
@@ -56,7 +62,21 @@ fun GameScreen(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Column {
+                IconButton(onClick = {
+                    if (!state.isGameOver) {
+                        showGameOverOverlay = true
+                    } else {
+                        onBack()
+                    }
+                }) {
+                    Icon(
+                        imageVector = Icons.Default.ArrowBack,
+                        contentDescription = "Back",
+                        tint = PrimaryNeonBlue
+                    )
+                }
+
+                Column(horizontalAlignment = Alignment.End) {
                     Text(
                         text = "PLAYER: ${state.playerName.uppercase()}",
                         color = TextSecondary,
@@ -71,18 +91,55 @@ fun GameScreen(
                 }
             }
 
-            LazyVerticalGrid(
-                columns = GridCells.Fixed(4),
-                contentPadding = PaddingValues(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.weight(1f)
+            Box(
+                modifier = Modifier.weight(1f),
+                contentAlignment = Alignment.Center
             ) {
-                items(state.cards) { card ->
-                    MemoryCard(
-                        card = card,
-                        onClick = { viewModel.onCardClicked(card) }
+                LazyVerticalGrid(
+                    columns = GridCells.Fixed(4),
+                    contentPadding = PaddingValues(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    items(state.cards) { card ->
+                        MemoryCard(
+                            card = card,
+                            onClick = { viewModel.onCardClicked(card) }
+                        )
+                    }
+                }
+            }
+        }
+
+        // Game Over Overlay for exiting early
+        if (showGameOverOverlay) {
+            LaunchedEffect(Unit) {
+                delay(2000)
+                onGameOver(false)
+            }
+            
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(Color.Black.copy(alpha = 0.8f)),
+                contentAlignment = Alignment.Center
+            ) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(
+                        text = "GAME OVER",
+                        fontSize = 48.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = ErrorRed
                     )
+                    Spacer(modifier = Modifier.height(16.dp))
+                    Text(
+                        text = "QUITTING MISSION...",
+                        fontSize = 18.sp,
+                        color = Color.White
+                    )
+                    Spacer(modifier = Modifier.height(32.dp))
+                    CircularProgressIndicator(color = PrimaryNeonBlue)
                 }
             }
         }
